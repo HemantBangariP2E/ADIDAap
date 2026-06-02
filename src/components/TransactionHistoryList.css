@@ -1,0 +1,90 @@
+.tx-history {
+  margin-top: 24px;
+}
+
+.tx-history__title {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.tx-history__empty {
+  margin: 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.tx-history__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tx-history__item {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.tx-history__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tx-history__status {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.tx-history__status--success {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.tx-history__status--pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.tx-history__status--failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.tx-history__amount {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.tx-history__to {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.tx-history__error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #b91c1c;
+  line-height: 1.4;
+}
+
+.tx-history__meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.tx-history__meta a {
+  color: #4f46e5;
+}
