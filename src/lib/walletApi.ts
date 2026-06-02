@@ -69,40 +69,7 @@ async function readJsonWrappedResponse<T>(
     throw new Error(`${res.status}: expected JSON object from ${okLabel}`)
   }
   const raw = p as Record<string, unknown>
-  let payload: unknown = raw.result ?? raw
-
-  // ks-wallet-be often wraps as { success, data: { ... } } inside result
-  if (
-    payload !== null &&
-    typeof payload === 'object' &&
-    !Array.isArray(payload) &&
-    'data' in payload
-  ) {
-    const envelope = payload as Record<string, unknown>
-    if (envelope.data !== undefined && envelope.data !== null) {
-      payload = envelope.data
-    }
-  }
-
-  return payload as T
-}
-
-/** Read `partialSignature` from mpc/sign-simple (flat or nested envelope). */
-export function extractPartialSignature(res: unknown): string {
-  if (!res || typeof res !== 'object') {
-    throw new Error('Invalid MPC sign response')
-  }
-  const root = res as Record<string, unknown>
-  const direct = root.partialSignature
-  if (typeof direct === 'string' && direct.trim()) return direct.trim()
-
-  const data = root.data
-  if (data && typeof data === 'object') {
-    const nested = (data as Record<string, unknown>).partialSignature
-    if (typeof nested === 'string' && nested.trim()) return nested.trim()
-  }
-
-  throw new Error('MPC sign response missing partialSignature')
+  return (raw.result ?? raw) as T
 }
 
 /** `https://alpha-wallet-api.kalp.studio` — balance & send-transaction live here. */

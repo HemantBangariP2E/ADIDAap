@@ -94,14 +94,10 @@ export default function MpcNativeSendForm({
     setLoading(true)
     try {
       const result = await sendNative(to, amountNum)
-      const hash =
-        typeof result === 'object' &&
-        result !== null &&
-        'transactionHash' in result &&
-        typeof (result as { transactionHash: string }).transactionHash === 'string'
-          ? (result as { transactionHash: string }).transactionHash
-          : null
-      const msg = hash ? `Sent! Tx: ${hash}` : 'Native transfer submitted successfully.'
+      const msg =
+        typeof result === 'object' && result !== null && 'transactionHash' in result
+          ? `Sent! Tx: ${String((result as { transactionHash: string }).transactionHash)}`
+          : 'Native transfer submitted successfully.'
       setSuccessMsg(msg)
       setRecipient('')
       setAmount('')
@@ -119,7 +115,7 @@ export default function MpcNativeSendForm({
     <section className="mm-send">
       <h2 className="mm-send__title">Send {nativeSymbol}</h2>
       <p className="mm-send__network">
-        MPC wallet · signed with your key share + Kalp enclave, then broadcast on-chain
+        Custodial MPC wallet · gas paid via Kalp wallet API
       </p>
 
       <form className="mm-send__form" onSubmit={(e) => void handleSubmit(e)}>
@@ -171,9 +167,8 @@ export default function MpcNativeSendForm({
       </form>
 
       <p className="mm-send__hint">
-        From <span className="mm-send__mono">{walletAddress}</span>. MPC wallets use{' '}
-        <code>/v2/wallet/mpc/sign-simple</code> + raw broadcast (not custodial send-transaction).
-        Set <code>VITE_CHAIN_RPC_URL</code> if your chain RPC is not in the default list.
+        From <span className="mm-send__mono">{walletAddress}</span>. Uses{' '}
+        <code>POST /v2/wallet/send-transaction</code> (same as custodial dapp).
       </p>
     </section>
   )

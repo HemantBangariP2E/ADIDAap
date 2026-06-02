@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { formatNativeLine, shortBalanceError } from '../lib/formatBalance'
 import { getNativeCurrency, getStoredChainId, getWalletApiKey } from '../lib/mpcSession'
 import type { EstimateGasApiResponse } from '../lib/walletEstimateGas'
-import { sendMpcNativeTransfer } from '../lib/mpcNativeTransfer'
 import { apiPost, createWalletApiBase } from '../lib/walletApi'
 
 export function useMpcNativeWallet(walletAddress: string | null) {
@@ -64,14 +63,20 @@ export function useMpcNativeWallet(walletAddress: string | null) {
     async (to: string, amount: number) => {
       if (!walletAddress) throw new Error('No wallet address')
       const cid = getStoredChainId()
-      return sendMpcNativeTransfer({
-        fromAddress: walletAddress,
-        to,
-        amount,
-        chainId: cid,
-      })
+      return apiPost(
+        'v2/wallet/send-transaction',
+        {
+          address: walletAddress,
+          to: to.trim(),
+          amount: Number.isFinite(amount) ? amount : 0,
+          chainId: cid,
+          currency: nativeSymbol,
+        },
+        { apiKey: getWalletApiKey() },
+        { baseUrl: createWalletApiBase() },
+      )
     },
-    [walletAddress],
+    [walletAddress, nativeSymbol],
   )
 
   return {
