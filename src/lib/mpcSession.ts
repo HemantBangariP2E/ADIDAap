@@ -33,16 +33,42 @@ export function getStoredChainId(): number {
   return Number.isFinite(n) ? n : 84532
 }
 
-/** Native currency code for `POST /v2/wallet/balance` and send-transaction. */
-export function getNativeCurrency(): string {
+const NATIVE_CURRENCY_BY_BLOCKCHAIN: Record<string, string> = {
+  ADI: 'ADI',
+  ETH: 'ETH',
+  BASE: 'ETH',
+  POLY: 'POL',
+  POLYGON: 'POL',
+  MATIC: 'POL',
+  BSC: 'BNB',
+  BNB: 'BNB',
+  AVAX: 'AVAX',
+  AVALANCHE: 'AVAX',
+  ARB: 'ETH',
+  ARBITRUM: 'ETH',
+  OP: 'ETH',
+  OPTIMISM: 'ETH',
+  LIN: 'ETH',
+  LINEA: 'ETH',
+  KALP: 'GINI',
+}
+
+function resolveBlockchainName(): string {
   const details = parseWalletDetails()
-  const name = (
+  return (
     localStorage.getItem('blockchainName') ||
     details?.blockchain ||
     'BASE'
   ).toUpperCase()
-  if (name === 'POLY' || name === 'POLYGON' || name === 'MATIC') return 'POL'
-  if (name === 'BSC' || name === 'BNB') return 'BNB'
-  if (name === 'ADI') return 'ETH'
-  return 'ETH'
+}
+
+/** Native currency for `POST /v2/wallet/balance` and send-transaction. */
+export function getNativeCurrency(): string {
+  const name = resolveBlockchainName()
+  return NATIVE_CURRENCY_BY_BLOCKCHAIN[name] ?? 'ETH'
+}
+
+/** Label shown in UI (e.g. `10.0 ADI`). */
+export function getNativeDisplaySymbol(): string {
+  return getNativeCurrency()
 }

@@ -87,7 +87,7 @@ async function readJsonWrappedResponse<T>(
   return payload as T
 }
 
-/** Read `partialSignature` from mpc/sign-simple (flat or nested envelope). */
+/** Read `partialSignature` from send-transaction / mpc sign (flat or nested envelope). */
 export function extractPartialSignature(res: unknown): string {
   if (!res || typeof res !== 'object') {
     throw new Error('Invalid MPC sign response')

@@ -113,7 +113,7 @@ export default function MpcNativeSendForm({
     }
   }
 
-  const gasSummary = formatBackendGasSummary(gasEstimate)
+  const gasSummary = formatBackendGasSummary(gasEstimate, nativeSymbol)
 
   return (
     <section className="mm-send">
@@ -172,7 +172,7 @@ export default function MpcNativeSendForm({
 
       <p className="mm-send__hint">
         From <span className="mm-send__mono">{walletAddress}</span>. MPC wallets use{' '}
-        <code>/v2/wallet/mpc/sign-simple</code> + raw broadcast (not custodial send-transaction).
+        <code>POST /v2/wallet/send-transaction</code> (MPC fields + transfer) then chain broadcast.
         Set <code>VITE_CHAIN_RPC_URL</code> if your chain RPC is not in the default list.
       </p>
     </section>

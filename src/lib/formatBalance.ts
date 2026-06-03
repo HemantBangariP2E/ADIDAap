@@ -15,7 +15,9 @@ function unwrapObject(data: unknown): Record<string, unknown> {
 function formatAmount(value: string | number, symbol: string): string {
   const s = typeof value === 'number' ? String(value) : value.trim()
   if (!s) return '—'
-  return symbol ? `${s} ${symbol}`.trim() : s
+  // API may already include a symbol (e.g. "10.0 ETH"); replace with the correct one.
+  const amountOnly = s.replace(/\s+[A-Za-z]{2,10}$/i, '').trim() || s
+  return symbol ? `${amountOnly} ${symbol}`.trim() : amountOnly
 }
 
 /** Native coin line, e.g. `0.05 ETH`. */

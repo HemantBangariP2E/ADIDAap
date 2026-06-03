@@ -14,10 +14,13 @@ export type EstimateGasApiResponse = {
   maxPriorityFeePerGas?: string | null
 }
 
-export function formatBackendGasSummary(est: EstimateGasApiResponse | null): string {
+export function formatBackendGasSummary(
+  est: EstimateGasApiResponse | null,
+  nativeSymbol = 'ETH',
+): string {
   if (!est) return ''
   const parts: string[] = []
-  if (est.estimatedCostEth) parts.push(`~${est.estimatedCostEth} ETH`)
+  if (est.estimatedCostEth) parts.push(`~${est.estimatedCostEth} ${nativeSymbol}`)
   if (est.gasPrice) parts.push(est.gasPrice)
   if (est.txType) parts.push(est.txType.replace(/_/g, ' '))
   return parts.join(' · ')

@@ -10,7 +10,7 @@ import {
 } from 'ethers'
 import { apiPost, createWalletApiBase, extractPartialSignature } from './walletApi'
 import { jsonRpc } from './chainRpc'
-import { getStoredChainId, getWalletApiKey } from './mpcSession'
+import { getNativeCurrency, getStoredChainId, getWalletApiKey } from './mpcSession'
 import { parseWalletDetails } from './walletDetails'
 import {
   fromHex,
@@ -48,11 +48,18 @@ function getMpcSessionState() {
   return { clientShare, sessionId, details }
 }
 
-async function mpcSignTransactionHash(messageHash: string): Promise<{
+async function mpcSignTransactionHash(params: {
+  messageHash: string
+  fromAddress: string
+  to: string
+  amount: number
+  chainId: number
+}): Promise<{
   rX: bigint
   combinedS: bigint
 }> {
-  const { clientShare, sessionId } = getMpcSessionState()
+  const { messageHash, fromAddress, to, amount, chainId } = params
+  const { clientShare } = getMpcSessionState()
   const apiKey = getWalletApiKey()
   if (!apiKey) throw new Error('Missing API key (VITE_WIDGET_API_KEY).')
 
@@ -66,14 +73,31 @@ async function mpcSignTransactionHash(messageHash: string): Promise<{
   const hrd1 = mod(h + rX * fromHex(clientShare.startsWith('0x') ? clientShare : `0x${clientShare}`))
   const partialS1 = mod(kInv * hrd1)
 
+  const details = parseWalletDetails()
+  const userIdentity =
+    localStorage.getItem('userIdentifier') ||
+    details?.userIndentifier ||
+    details?.userIdentifier
+
+  /** Same MPC fields as sign-simple, plus send-transaction body (custodial-daaps shape). */
+  const sendPayload: Record<string, unknown> = {
+    address: fromAddress,
+    to: to.trim(),
+    amount: Number.isFinite(amount) ? amount : 0,
+    chainId,
+    currency: getNativeCurrency(),
+    messageHash,
+    sharedNonceK: toMinimalHex(k),
+    r: toMinimalHex(rX),
+    transactionType: 'TRANSFER',
+  }
+  if (userIdentity) {
+    sendPayload.userIndentity = userIdentity
+  }
+
   const signResult = await apiPost<unknown>(
-    'v2/wallet/mpc/sign-simple',
-    {
-      messageHash,
-      sharedNonceK: toMinimalHex(k),
-      r: toMinimalHex(rX),
-      sessionId,
-    },
+    'v2/wallet/send-transaction',
+    sendPayload,
     { apiKey },
     { baseUrl: createWalletApiBase() },
   )
@@ -113,8 +137,8 @@ function findRecoveryBit(
 }
 
 /**
- * MPC native transfer: build EIP-1559 tx → MPC sign → broadcast.
- * Custodial `POST /v2/wallet/send-transaction` does not work for MPC wallets.
+ * MPC native transfer: build EIP-1559 tx → server partial sign via
+ * `POST /v2/wallet/send-transaction` (with messageHash / sharedNonceK / r) → broadcast.
  */
 export async function sendMpcNativeTransfer(params: {
   fromAddress: string
@@ -170,7 +194,13 @@ export async function sendMpcNativeTransfer(params: {
   })
 
   const messageHash = unsignedTx.unsignedHash
-  const { rX, combinedS } = await mpcSignTransactionHash(messageHash)
+  const { rX, combinedS } = await mpcSignTransactionHash({
+    messageHash,
+    fromAddress,
+    to,
+    amount,
+    chainId,
+  })
   const yParity = findRecoveryBit(messageHash, rX, combinedS, fromAddress)
 
   const signedTx = Transaction.from({

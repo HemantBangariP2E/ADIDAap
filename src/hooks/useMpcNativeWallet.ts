@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatNativeLine, shortBalanceError } from '../lib/formatBalance'
-import { getNativeCurrency, getStoredChainId, getWalletApiKey } from '../lib/mpcSession'
+import {
+  getNativeCurrency,
+  getNativeDisplaySymbol,
+  getStoredChainId,
+  getWalletApiKey,
+} from '../lib/mpcSession'
 import type { EstimateGasApiResponse } from '../lib/walletEstimateGas'
 import { sendMpcNativeTransfer } from '../lib/mpcNativeTransfer'
 import { apiPost, createWalletApiBase } from '../lib/walletApi'
@@ -10,7 +15,8 @@ export function useMpcNativeWallet(walletAddress: string | null) {
   const [balanceLoading, setBalanceLoading] = useState(false)
   const [balanceError, setBalanceError] = useState<string | null>(null)
 
-  const nativeSymbol = getNativeCurrency()
+  const nativeCurrency = getNativeCurrency()
+  const nativeSymbol = getNativeDisplaySymbol()
 
   const refreshBalance = useCallback(async () => {
     if (!walletAddress) return
@@ -23,7 +29,7 @@ export function useMpcNativeWallet(walletAddress: string | null) {
         {
           address: walletAddress,
           chainId: cid,
-          currency: nativeSymbol,
+          currency: nativeCurrency,
         },
         { apiKey: getWalletApiKey() },
         { baseUrl: createWalletApiBase() },
@@ -35,7 +41,7 @@ export function useMpcNativeWallet(walletAddress: string | null) {
     } finally {
       setBalanceLoading(false)
     }
-  }, [walletAddress, nativeSymbol])
+  }, [walletAddress, nativeCurrency, nativeSymbol])
 
   useEffect(() => {
     void refreshBalance()
